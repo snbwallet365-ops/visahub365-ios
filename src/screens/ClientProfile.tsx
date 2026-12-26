@@ -1,0 +1,137 @@
+import { useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, Mail, MessageSquare, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
+import { Flag } from "@/components/Flag";
+import { Avatar, StatusBadge, Tap, rise, stagger } from "@/components/ui";
+import { AVATARS, countryByCode } from "@/data";
+import { useStore } from "@/store";
+
+function DocThumb({ kind, photo }: { kind: string; photo?: string }) {
+  if (kind === "Passport")
+    return (
+      <div className="relative flex h-full w-full items-center justify-center rounded-[10px] bg-gradient-to-b from-[#1c3f8f] to-[#0f2563] shadow-inner">
+        <div className="flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-[#f2c75c]">
+          <div className="h-[12px] w-[12px] rounded-full bg-[#f2c75c]" />
+        </div>
+        <span className="absolute bottom-1.5 text-[6px] font-bold tracking-widest text-[#f2c75c]">PASSPORT</span>
+      </div>
+    );
+  if (kind === "Photo")
+    return photo ? <img src={photo} alt="" className="h-full w-full rounded-[10px] object-cover" /> : <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#cfe0f7] text-[#7d93b5]">👤</div>;
+  const blue = kind === "Insurance";
+  return (
+    <div className={`flex h-full w-full flex-col gap-1.5 rounded-[10px] p-2 ${blue ? "bg-gradient-to-b from-[#e6f1ff] to-[#cfe3ff]" : "bg-gradient-to-b from-[#eef1f5] to-[#dfe4ec]"}`}>
+      <div className={`h-[5px] w-2/3 rounded ${blue ? "bg-[#6aa5ee]" : "bg-[#b5bdca]"}`} />
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className={`h-[3px] rounded ${blue ? "bg-[#9cc3f3]" : "bg-[#c8cfda]"}`} style={{ width: `${95 - i * 12}%` }} />
+      ))}
+      {blue && <div className="mt-auto h-4 w-4 self-end rounded-full bg-[#2f8bff]/60" />}
+    </div>
+  );
+}
+
+export function ClientProfile({ id }: { id: string }) {
+  const { clients, pop, say, openSheet, openChatForClient } = useStore();
+  const c = clients.find((x) => x.id === id);
+  const fileRef = useRef<HTMLInputElement>(null);
+  if (!c) return null;
+  const country = countryByCode(c.country);
+  const photo = c.avatar ? AVATARS[c.avatar] : undefined;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="relative flex shrink-0 items-center justify-between px-3 pb-2 pt-1">
+        <Tap onClick={pop} className="flex h-10 w-10 items-center justify-center" aria-label="Back">
+          <ChevronLeft size={28} strokeWidth={2.2} />
+        </Tap>
+        <h1 className="text-[18px] font-bold">Client Profile</h1>
+        <Tap onClick={() => openSheet({ type: "newApp", clientId: c.id })} className="flex h-10 w-10 items-center justify-center" aria-label="Edit">
+          <Pencil size={20} strokeWidth={2} />
+        </Tap>
+      </div>
+      <motion.div variants={stagger} initial="hidden" animate="show" className="no-scrollbar flex-1 overflow-y-auto px-5 pb-10">
+        <motion.div variants={rise} className="flex flex-col items-center pt-1">
+          <Avatar avatar={c.avatar} name={c.name} size={96} />
+          <div className="mt-2.5 text-[23px] font-bold tracking-tight">{c.name}</div>
+          <div className="flex items-center gap-1.5 text-[13.5px] font-semibold text-[#1fa24a]">
+            <span className={`h-[7px] w-[7px] rounded-full ${c.active ? "bg-[#34c759]" : "bg-[#ff9f0a]"}`} />
+            <span style={{ color: c.active ? "#1fa24a" : "#e8820c" }}>{c.active ? "Active" : "Away"}</span>
+          </div>
+        </motion.div>
+
+        <motion.div variants={rise} className="mt-4 grid grid-cols-4 gap-2.5">
+          {[
+            { l: "Call", I: Phone, run: () => (window.location.href = `tel:${c.phone.replace(/\s/g, "")}`) },
+            { l: "Message", I: MessageSquare, run: () => openChatForClient(c.id) },
+            { l: "Email", I: Mail, run: () => (window.location.href = `mailto:${c.email}`) },
+            { l: "More", I: MoreHorizontal, run: () => say(`${c.phone} · ${c.email}`) },
+          ].map(({ l, I, run }) => (
+            <Tap key={l} onClick={run} className="glass flex h-[66px] flex-col items-center justify-center gap-1 rounded-[20px] text-[#0a7aff]">
+              <I size={22} strokeWidth={1.9} />
+              <span className="text-[12px] font-medium text-[#33425e]">{l}</span>
+            </Tap>
+          ))}
+        </motion.div>
+
+        <motion.div variants={rise} className="glass mt-4 rounded-[22px] p-4">
+          <div className="text-[15px] font-bold">Country &amp; Visa Type</div>
+          <Tap onClick={() => openSheet({ type: "newApp", clientId: c.id })} className="mt-2.5 flex w-full items-center gap-3 text-left">
+            <Flag code={c.country} w={38} />
+            <div className="flex-1 leading-tight">
+              <div className="text-[15px] font-semibold">{country.name}</div>
+              <div className="text-[13px] text-[#5b6b86]">{c.visa}</div>
+            </div>
+            <ChevronRight size={20} className="text-[#7c8aa3]" />
+          </Tap>
+        </motion.div>
+
+        <motion.div variants={rise} className="glass mt-3 rounded-[22px] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-bold">Application Status</span>
+            <StatusBadge status={c.status} size="md" />
+          </div>
+          <div className="mt-3 h-[7px] overflow-hidden rounded-full bg-[#d3e3fa]">
+            <motion.div
+              className="h-full rounded-full"
+              style={{ background: c.status === "Approved" ? "linear-gradient(90deg,#34c759,#6be28a)" : "linear-gradient(90deg,#0a7aff,#5bb0ff)" }}
+              initial={{ width: 0 }}
+              animate={{ width: `${c.progress}%` }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
+            />
+          </div>
+          <div className="mt-1.5 flex justify-between text-[11.5px] text-[#7c8aa3]">
+            <span>Lead</span>
+            <span>Documents</span>
+            <span>Review</span>
+            <span>Approved</span>
+          </div>
+        </motion.div>
+
+        <motion.div variants={rise} className="glass mt-3 rounded-[22px] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-bold">Documents</span>
+            <Tap onClick={() => say("4 documents on file")} className="flex items-center gap-1 text-[13px] font-semibold text-[#0a7aff]">
+              View All <ArrowRight size={13} strokeWidth={2.6} />
+            </Tap>
+          </div>
+          <input ref={fileRef} type="file" className="hidden" onChange={(e) => e.target.files?.[0] && say(`Uploaded ${e.target.files[0].name}`)} />
+          <div className="mt-3 grid grid-cols-4 gap-2.5">
+            {["Passport", "Photo", "Insurance", "Other"].map((d) => (
+              <Tap key={d} onClick={() => (d === "Other" ? fileRef.current?.click() : say(`Opening ${d}…`))} className="flex flex-col items-center gap-1.5">
+                <div className="relative aspect-[3/4] w-full">
+                  <DocThumb kind={d} photo={photo} />
+                  {d === "Other" && (
+                    <span className="absolute inset-0 flex items-center justify-center rounded-[10px] bg-white/40 text-[#0a7aff]">
+                      <Plus size={22} />
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11.5px] font-medium text-[#33425e]">{d}</span>
+              </Tap>
+            ))}
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}

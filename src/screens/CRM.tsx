@@ -1,0 +1,145 @@
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Plus, Search, UserCheck } from "lucide-react";
+import { Flag } from "@/components/Flag";
+import { Avatar, PageHeader, RoundBtn, Segmented, StatusBadge, STATUS_TEXT, Tap, spring } from "@/components/ui";
+import { countryByCode } from "@/data";
+import { useStore } from "@/store";
+
+const TABS = ["Clients", "Applications", "Leads"] as const;
+type T = (typeof TABS)[number];
+
+export function CRM() {
+  const { clients, push, openSheet, startApplication } = useStore();
+  const [tab, setTab] = useState<T>("Clients");
+  const [q, setQ] = useState("");
+
+  const list = useMemo(() => {
+    const base = clients.filter((c) => (tab === "Clients" ? true : tab === "Applications" ? c.status !== "Lead" : c.status === "Lead"));
+    const s = q.toLowerCase();
+    return base.filter((c) => (c.name + countryByCode(c.country).name + c.status).toLowerCase().includes(s));
+  }, [clients, tab, q]);
+
+  return (
+    <div className="flex h-full flex-col">
+      <PageHeader
+        title="Visa CRM"
+        right={
+          <RoundBtn onClick={() => openSheet({ type: "newClient" })} size={36}>
+            <Plus size={22} strokeWidth={2.2} />
+          </RoundBtn>
+        }
+      />
+      <div className="px-5">
+        <Segmented id="crm-tab" options={[...TABS]} value={tab} onChange={setTab} className="mb-3 w-fit gap-1" />
+        <div className="glass-thin flex h-[42px] items-center gap-2 rounded-full px-3.5">
+          <Search size={17} className="text-[#6a7b97]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients..." className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#7c8aa3]" />
+        </div>
+      </div>
+
+      <div className="no-scrollbar mt-3 flex-1 overflow-y-auto px-3 pb-[120px]">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -30 }}
+            transition={{ duration: 0.22 }}
+            className={tab === "Applications" ? "flex flex-col gap-2.5" : "glass overflow-hidden rounded-[26px]"}
+          >
+            {list.map((c, i) => {
+              const country = countryByCode(c.country);
+              if (tab === "Applications")
+                return (
+                  <motion.button
+                    key={c.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...spring, delay: i * 0.04 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => push({ name: "client", id: c.id })}
+                    className="glass rounded-[22px] p-4 text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Avatar avatar={c.avatar} name={c.name} size={44} />
+                      <div className="min-w-0 flex-1 leading-tight">
+                        <div className="truncate text-[16px] font-semibold">{c.name}</div>
+                        <div className="mt-0.5 text-[13px] text-[#5b6b86]">
+                          {country.name} · {c.visa}
+                        </div>
+                      </div>
+                      <StatusBadge status={c.status} />
+                    </div>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#d3e3fa]">
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{ background: c.status === "Approved" ? "linear-gradient(90deg,#34c759,#6be28a)" : "linear-gradient(90deg,#0a7aff,#5bb0ff)" }}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${c.progress}%` }}
+                          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 + i * 0.04 }}
+                        />
+                      </div>
+                      <span className="w-9 text-right text-[12.5px] font-semibold text-[#33425e]">{c.progress}%</span>
+                    </div>
+                  </motion.button>
+                );
+              return (
+                <motion.div
+                  key={c.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...spring, delay: i * 0.035 }}
+                  className="flex items-center border-b border-white/60 last:border-0"
+                >
+                  <motion.button
+                    whileTap={{ backgroundColor: "rgba(10,122,255,0.08)" }}
+                    onClick={() => push({ name: "client", id: c.id })}
+                    className="flex min-w-0 flex-1 items-center gap-3 px-4 py-[11px] text-left"
+                  >
+                    <Avatar avatar={c.avatar} name={c.name} size={50} dot={c.active ? "green" : "orange"} />
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="truncate text-[16.5px] font-semibold tracking-tight">{c.name}</div>
+                      <div className="mt-[3px] text-[13.5px] text-[#5b6b86]">
+                        {tab === "Leads" ? (
+                          <>
+                            {country.name} · via {c.source}
+                          </>
+                        ) : (
+                          <>
+                            {country.name} · <span style={{ color: STATUS_TEXT[c.status] }}>{c.status}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </motion.button>
+                  {tab === "Leads" ? (
+                    <Tap
+                      onClick={() => startApplication(c.id, c.country, c.visa)}
+                      className="glass-blue mr-4 flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-semibold"
+                    >
+                      <UserCheck size={14} strokeWidth={2.4} /> Convert
+                    </Tap>
+                  ) : (
+                    <Flag code={c.country} w={34} className="mr-4" />
+                  )}
+                </motion.div>
+              );
+            })}
+            {list.length === 0 && (
+              <div className="glass rounded-[22px] py-14 text-center text-[15px] text-[#6a7b97]">
+                {tab === "Leads" ? "All leads converted 🎉" : "No results"}
+                <div className="mt-2 flex justify-center">
+                  <Tap onClick={() => openSheet({ type: "newClient" })} className="flex items-center gap-1 text-[14px] font-semibold text-[#0a7aff]">
+                    Add client <ArrowRight size={14} />
+                  </Tap>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
