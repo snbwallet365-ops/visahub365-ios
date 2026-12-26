@@ -102,7 +102,7 @@ export const INITIAL_CHATS: Chat[] = [
   {
     id: "t1", name: "Sarah Ahmed", channel: "whatsapp", clientId: "c6", preview: "Hello, I need visa guidance...", time: "9:42 AM", unread: 2,
     messages: [
-      { id: "m1", from: "them", text: "Hi First Fly team 👋", time: "9:40 AM" },
+      { id: "m1", from: "them", text: "Hi VisaHUB365 team 👋", time: "9:40 AM" },
       { id: "m2", from: "them", text: "Hello, I need visa guidance for Australia.", time: "9:42 AM" },
     ],
   },
