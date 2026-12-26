@@ -81,7 +81,7 @@ export function Splash() {
           >
             Smart Visa Agency
             <br />
-            Smart Visa Agency CRM
+            Your Visa, Our Priority
           </motion.div>
           <motion.button
             onClick={start}
