@@ -1,12 +1,15 @@
-import { useRef } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, Mail, MessageSquare, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import PASSPORTS from "@/passports.json";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, X, ShieldCheck, ChevronLeft, ChevronRight, Mail, MessageSquare, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
 import { Flag } from "@/components/Flag";
 import { Avatar, StatusBadge, Tap, rise, stagger } from "@/components/ui";
 import { AVATARS, countryByCode } from "@/data";
 import { useStore } from "@/store";
 
-function DocThumb({ kind, photo }: { kind: string; photo?: string }) {
+function DocThumb({ kind, photo, scan }: { kind: string; photo?: string; scan?: string }) {
+  if (kind === "Passport" && scan)
+    return <img src={scan} alt="Passport" loading="lazy" className="h-full w-full rounded-[10px] object-cover object-top shadow-inner" />;
   if (kind === "Passport")
     return (
       <div className="relative flex h-full w-full items-center justify-center rounded-[10px] bg-gradient-to-b from-[#1c3f8f] to-[#0f2563] shadow-inner">
@@ -30,11 +33,51 @@ function DocThumb({ kind, photo }: { kind: string; photo?: string }) {
   );
 }
 
+
+function Row({ k, v }: { k: string; v?: string }) {
+  if (!v) return null;
+  return (
+    <div className="flex items-start justify-between gap-3 py-2.5">
+      <span className="shrink-0 text-[12.5px] text-[#7c8aa3]">{k}</span>
+      <span className="text-right text-[13.5px] font-semibold text-[#16233f]">{v}</span>
+    </div>
+  );
+}
+
+function PassportViewer({ src, name, onClose }: { src: string; name: string; onClose: () => void }) {
+  return (
+    <motion.div
+      className="absolute inset-0 z-[80] flex flex-col bg-black/85 backdrop-blur-xl"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}
+      onClick={onClose}
+    >
+      <div className="flex items-center justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top), 14px)" }}>
+        <div className="min-w-0">
+          <div className="truncate text-[15px] font-bold text-white">{name}</div>
+          <div className="text-[12px] text-white/60">Passport · tap anywhere to close</div>
+        </div>
+        <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white"><X size={20} /></button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto px-2 pb-6" onClick={(e) => e.stopPropagation()}>
+        <motion.img
+          src={src} alt={`${name} passport`}
+          className="mx-auto w-full max-w-[520px] rounded-[14px] shadow-2xl"
+          initial={{ scale: 0.94, y: 18, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 26 }}
+        />
+      </div>
+    </motion.div>
+  );
+}
+
 export function ClientProfile({ id }: { id: string }) {
   const { clients, pop, say, openSheet, openChatForClient } = useStore();
   const c = clients.find((x) => x.id === id);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [viewer, setViewer] = useState(false);
   if (!c) return null;
+  const pp = (PASSPORTS as Record<string, Record<string, string>>)[c.id];
+  const scan = pp ? `/passports/${c.id}.jpg` : undefined;
   const country = countryByCode(c.country);
   const photo = c.avatar ? AVATARS[c.avatar] : undefined;
 
@@ -110,16 +153,16 @@ export function ClientProfile({ id }: { id: string }) {
         <motion.div variants={rise} className="glass mt-3 rounded-[22px] p-4">
           <div className="flex items-center justify-between">
             <span className="text-[15px] font-bold">Documents</span>
-            <Tap onClick={() => say("4 documents on file")} className="flex items-center gap-1 text-[13px] font-semibold text-[#0a7aff]">
+            <Tap onClick={() => (scan ? setViewer(true) : say("No documents on file yet"))} className="flex items-center gap-1 text-[13px] font-semibold text-[#0a7aff]">
               View All <ArrowRight size={13} strokeWidth={2.6} />
             </Tap>
           </div>
           <input ref={fileRef} type="file" className="hidden" onChange={(e) => e.target.files?.[0] && say(`Uploaded ${e.target.files[0].name}`)} />
           <div className="mt-3 grid grid-cols-4 gap-2.5">
             {["Passport", "Photo", "Insurance", "Other"].map((d) => (
-              <Tap key={d} onClick={() => (d === "Other" ? fileRef.current?.click() : say(`Opening ${d}…`))} className="flex flex-col items-center gap-1.5">
+              <Tap key={d} onClick={() => (d === "Other" ? fileRef.current?.click() : d === "Passport" ? (scan ? setViewer(true) : say("Passport not uploaded yet")) : say(`${d} not uploaded yet`))} className="flex flex-col items-center gap-1.5">
                 <div className="relative aspect-[3/4] w-full">
-                  <DocThumb kind={d} photo={photo} />
+                  <DocThumb kind={d} photo={photo} scan={scan} />
                   {d === "Other" && (
                     <span className="absolute inset-0 flex items-center justify-center rounded-[10px] bg-white/40 text-[#0a7aff]">
                       <Plus size={22} />
@@ -131,7 +174,32 @@ export function ClientProfile({ id }: { id: string }) {
             ))}
           </div>
         </motion.div>
+
+        {pp && (
+          <motion.div variants={rise} className="glass mt-3 rounded-[22px] p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] font-bold">Passport details</span>
+              <span className="flex items-center gap-1 rounded-full bg-[#34c759]/15 px-2.5 py-1 text-[11.5px] font-semibold text-[#1e9d44]"><ShieldCheck size={13} /> Read from scan</span>
+            </div>
+            <div className="mt-1 divide-y divide-white/70">
+              <Row k="Passport no." v={pp.passport} />
+              <Row k="Date of birth" v={pp.dob} />
+              <Row k="Place of birth" v={pp.pob} />
+              <Row k="Date of issue" v={pp.issue} />
+              <Row k="Date of expiry" v={pp.expiry} />
+              <Row k="Personal no." v={pp.personal} />
+              <Row k="Previous passport" v={pp.prev} />
+              <Row k="Father" v={pp.father} />
+              <Row k="Mother" v={pp.mother} />
+              <Row k="Spouse" v={pp.spouse} />
+              <Row k="Address" v={pp.address} />
+              <Row k="Emergency contact" v={pp.em} />
+              <Row k="Phone" v={pp.phone} />
+            </div>
+          </motion.div>
+        )}
       </motion.div>
+      <AnimatePresence>{viewer && scan && <PassportViewer src={scan} name={c.name} onClose={() => setViewer(false)} />}</AnimatePresence>
     </div>
   );
 }
