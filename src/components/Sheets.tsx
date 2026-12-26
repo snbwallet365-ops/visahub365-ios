@@ -125,7 +125,7 @@ function NewApp({ clientId, country: initialCountry }: { clientId?: string; coun
 }
 
 function CountryDetail({ code }: { code: CountryCode }) {
-  const { clients, openSheet, push } = useStore();
+  const { clients, openSheet, push, closeSheet } = useStore();
   const c = countryByCode(code);
   const list = clients.filter((x) => x.country === code);
   const has = (k: string) => list.filter((x) => String(x.status || "").toLowerCase().includes(k)).length;
@@ -186,7 +186,7 @@ function CountryDetail({ code }: { code: CountryCode }) {
         {list.map((x, i) => {
           const t = tone(String(x.status || ""));
           return (
-            <motion.button key={x.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: Math.min(i * 0.04, 0.3) }} whileTap={{ scale: 0.98 }} onClick={() => push({ name: "client", id: x.id })} className="glass-thin flex items-center gap-3 rounded-[16px] px-3 py-2.5 text-left">
+            <motion.button key={x.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: Math.min(i * 0.04, 0.3) }} whileTap={{ scale: 0.98 }} onClick={() => { closeSheet(); setTimeout(() => push({ name: "client", id: x.id }), 120); }} className="glass-thin flex items-center gap-3 rounded-[16px] px-3 py-2.5 text-left">
               <Avatar avatar={x.avatar} name={x.name} size={38} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14.5px] font-semibold">{x.name}</div>

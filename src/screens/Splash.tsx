@@ -32,10 +32,10 @@ export function Logo({ size = 1 }: { size?: number }) {
         initial={{ opacity: 0, y: 14, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.45 }}
-        className="-mt-1 bg-gradient-to-b from-[#0a3fc4] to-[#1f78ff] bg-clip-text text-[60px] font-extrabold italic leading-none tracking-tight text-transparent"
+        className="-mt-1 bg-gradient-to-b from-[#0a3fc4] to-[#1f78ff] bg-clip-text text-[42px] font-extrabold italic leading-none tracking-tight text-transparent"
         style={{ fontFamily: "'SF Pro Display', -apple-system, 'Segoe UI', sans-serif", letterSpacing: "-0.04em" }}
       >
-        First Fly
+        VisaHUB365
       </motion.div>
     </div>
   );
@@ -60,6 +60,24 @@ export function Splash() {
         transition={{ duration: 2.2, ease: [0.22, 1, 0.36, 1] }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/10 to-[#0a3a8a]/40" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <motion.div className="absolute left-1/2 top-[26%] h-[320px] w-[320px] -translate-x-1/2 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(10,122,255,.42), rgba(10,122,255,0) 70%)" }}
+          animate={{ scale: [0.85, 1.15, 0.85], opacity: [0.55, 0.9, 0.55] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div className="absolute left-1/2 top-[26%] h-[190px] w-[190px] -translate-x-1/2 rounded-full border border-white/60"
+          animate={{ scale: [1, 1.5], opacity: [0.7, 0] }}
+          transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }} />
+        <motion.div className="absolute left-1/2 top-[26%] h-[190px] w-[190px] -translate-x-1/2 rounded-full border border-white/40"
+          animate={{ scale: [1, 1.9], opacity: [0.5, 0] }}
+          transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut", delay: 1.2 }} />
+        {[[18,22],[78,34],[30,70],[70,64],[50,12]].map(([x,y],i)=>(
+          <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full bg-white/80"
+            style={{ left: x+"%", top: y+"%" }}
+            animate={{ y: [0,-16,0], opacity: [0.2,0.9,0.2] }}
+            transition={{ duration: 3+i*0.6, repeat: Infinity, ease: "easeInOut", delay: i*0.3 }} />
+        ))}
+      </div>
       <div className="relative flex h-full flex-col items-center px-8" style={{ paddingTop: "max(env(safe-area-inset-top), 24px)" }}>
         <div className="mt-[11dvh]">
           <Logo />

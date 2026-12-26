@@ -50,7 +50,7 @@ export function Settings() {
           <Avatar avatar="nasim" name="Nasim Siddiki" size={58} />
           <div className="leading-tight">
             <div className="text-[18px] font-bold tracking-tight">Nasim Siddiki</div>
-            <div className="mt-0.5 text-[13.5px] text-[#5b6b86]">Owner • First Fly</div>
+            <div className="mt-0.5 text-[13.5px] text-[#5b6b86]">CEO · VisaHUB365</div>
           </div>
         </motion.div>
 
@@ -86,7 +86,7 @@ export function Settings() {
           <Tap onClick={signOut} className="mt-3 flex h-[50px] w-full items-center justify-center gap-2 rounded-[18px] text-[16px] font-semibold text-[#ff3b30]" style={{ background: "linear-gradient(180deg, rgba(255,226,224,.9), rgba(255,206,202,.7))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(255,59,48,.14)" }}>
             <LogOut size={19} strokeWidth={2.1} /> Sign Out
           </Tap>
-          <div className="mt-4 text-center text-[12px] text-[#8b99b0]">First Fly CRM · v1.0.0</div>
+          <div className="mt-4 text-center text-[12px] text-[#8b99b0]">VisaHUB365 · v1.0.0</div>
         </motion.div>
       </motion.div>
     </div>

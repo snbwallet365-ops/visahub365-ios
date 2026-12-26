@@ -25,12 +25,12 @@ export function Home() {
       <PageHeader
         center={
           <div className="flex w-full items-center gap-3">
-            <Avatar avatar="nasim" name="Nasim Siddiki" size={48} />
+            <Avatar avatar="nasim" name="Hasan Raja" size={48} />
             <div className="min-w-0 flex-1 leading-tight">
               <div className="text-[13.5px] text-[#5b6b86]">Welcome back,</div>
-              <div className="flex items-center gap-1 text-[19px] font-bold tracking-tight">
-                Nasim Siddiki <BadgeCheck size={18} fill="#0a7aff" color="#fff" />
-              </div>
+              <div className="flex items-center gap-1 text-[17px] font-bold tracking-tight">Hasan Raja <BadgeCheck size={17} fill="#0a7aff" color="#fff" /></div>
+              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7c8ba3]">CEO · This Visa Agency</div>
+              
             </div>
             <Tap onClick={() => openSheet({ type: "notifications" })} className="glass-thin relative flex h-[44px] w-[44px] items-center justify-center rounded-full" aria-label="Notifications">
               <Bell size={21} strokeWidth={1.9} />
@@ -57,7 +57,7 @@ export function Home() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a4fd0]/70 via-[#1a6bf0]/20 to-transparent" />
           <div className="relative flex h-full flex-col justify-center px-[18px] text-white">
-            <div className="text-[20px] font-bold tracking-tight drop-shadow">First Fly International</div>
+            <div className="text-[20px] font-bold tracking-tight drop-shadow">VisaHUB365</div>
             <div className="text-[13.5px] opacity-95">Your Global Visa Partner</div>
             <Tap
               onClick={() => setTab("profile")}

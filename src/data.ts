@@ -8,7 +8,7 @@ import fatima from "@/assets/fatima.jpg";
 
 export const AVATARS: Record<string, string> = { nasim, ahmed, david, leemin, sarah, maria, fatima };
 
-export type CountryCode = "nz" | "au" | "rs" | "ru" | "tr" | "sg" | "my" | "sa" | "bh";
+export type CountryCode = "nz" | "au" | "rs" | "tr" | "sg" | "my" | "sa" | "fj";
 
 export interface Country {
   code: CountryCode;
@@ -21,14 +21,13 @@ export interface Country {
 
 export const COUNTRIES: Country[] = [
   { code: "nz", name: "New Zealand", visas: ["Accredited Employer Work Visa (AEWV)", "Visitor Visa", "Student Visa"], processing: "25-60 days", fee: "NZD 341 - 750", share: 34 },
+  { code: "fj", name: "Fiji", visas: ["Work Permit", "Visitor Visa", "Student Permit"], processing: "14-30 days", fee: "FJD 90 - 470", share: 12 },
   { code: "au", name: "Australia", visas: ["Visitor Visa (600)", "Student Visa (500)", "Work Visa (482)"], processing: "15–25 days", fee: "$190 – $710", share: 32 },
   { code: "rs", name: "Serbia", visas: ["Tourist Visa", "Work Permit", "Business Visa"], processing: "10–15 days", fee: "$60 – $120", share: 28 },
-  { code: "ru", name: "Russia", visas: ["Business Visa", "e-Visa", "Student Visa"], processing: "10–20 days", fee: "$50 – $160", share: 22 },
   { code: "tr", name: "Turkey", visas: ["e-Visa Tourist", "Work Visa", "Student Residence"], processing: "3–7 days", fee: "$50 – $180", share: 18 },
   { code: "sg", name: "Singapore", visas: ["Short Visit Pass", "Employment Pass", "Student Pass"], processing: "5–10 days", fee: "$30 – $105", share: 12 },
   { code: "my", name: "Malaysia", visas: ["eVisa", "Employment Pass", "MM2H"], processing: "5–12 days", fee: "$20 – $90", share: 9 },
   { code: "sa", name: "Saudi Arabia", visas: ["Tourist eVisa", "Umrah Visa", "Work Visa"], processing: "3–10 days", fee: "$80 – $140", share: 7 },
-  { code: "bh", name: "Bahrain", visas: ["eVisa", "Business Visa", "Residence Permit"], processing: "3–5 days", fee: "$30 – $80", share: 5 },
 ];
 
 export const countryByCode = (c: CountryCode) => COUNTRIES.find((x) => x.code === c)!;
