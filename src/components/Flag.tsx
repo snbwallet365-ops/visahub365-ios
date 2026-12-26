@@ -12,6 +12,25 @@ function star(cx: number, cy: number, r: number, rot = -90) {
 
 function Art({ code }: { code: CountryCode }) {
   switch (code) {
+    case "nz":
+      return (
+        <>
+          <rect width="30" height="20" fill="#012169" />
+          <clipPath id="nzc"><rect width="15" height="10" /></clipPath>
+          <g clipPath="url(#nzc)">
+            <path d="M0 0L15 10M15 0L0 10" stroke="#fff" strokeWidth="2" />
+            <path d="M0 0L15 10M15 0L0 10" stroke="#C8102E" strokeWidth="0.7" />
+            <path d="M7.5 0V10M0 5H15" stroke="#fff" strokeWidth="3.2" />
+            <path d="M7.5 0V10M0 5H15" stroke="#C8102E" strokeWidth="1.8" />
+          </g>
+          {[[23,4],[26.5,8.5],[21.5,12],[24.5,16.5]].map(([x,y],i)=>(
+            <g key={i}>
+              <polygon points={star(x,y,1.9)} fill="#fff" />
+              <polygon points={star(x,y,1.15)} fill="#C8102E" />
+            </g>
+          ))}
+        </>
+      );
     case "au":
       return (
         <>

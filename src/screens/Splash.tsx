@@ -81,7 +81,7 @@ export function Splash() {
           >
             Smart Visa Agency
             <br />
-            AI-Powered CRM
+            Smart Visa Agency CRM
           </motion.div>
           <motion.button
             onClick={start}

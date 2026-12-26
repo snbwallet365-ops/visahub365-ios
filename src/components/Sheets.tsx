@@ -125,26 +125,51 @@ function NewApp({ clientId, country: initialCountry }: { clientId?: string; coun
 }
 
 function CountryDetail({ code }: { code: CountryCode }) {
-  const { clients, openSheet } = useStore();
+  const { clients, openSheet, push } = useStore();
   const c = countryByCode(code);
-  const n = clients.filter((x) => x.country === code).length;
+  const list = clients.filter((x) => x.country === code);
+  const has = (k: string) => list.filter((x) => String(x.status || "").toLowerCase().includes(k)).length;
+  const approved = has("approved");
+  const inProcess = has("in process") + has("in review");
+  const pending = has("pending");
+  const avg = list.length ? Math.round(list.reduce((a, b) => a + (Number(b.progress) || 0), 0) / list.length) : 0;
+  const tone = (st: string) => {
+    const t = st.toLowerCase();
+    if (t.includes("approved")) return { bg: "rgba(52,199,89,.14)", fg: "#1f9d47" };
+    if (t.includes("review")) return { bg: "rgba(94,92,230,.14)", fg: "#4b49c9" };
+    if (t.includes("process")) return { bg: "rgba(10,122,255,.13)", fg: "#0a6fdb" };
+    return { bg: "rgba(255,159,10,.16)", fg: "#b26a00" };
+  };
   return (
     <>
-      <div className="flex flex-col items-center pt-1">
-        <motion.div initial={{ scale: 0.6, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={spring}>
-          <Flag code={code} w={92} />
-        </motion.div>
-        <div className="mt-3 text-[24px] font-bold tracking-tight">{c.name}</div>
-        <div className="text-[13.5px] text-[#5b6b86]">
-          {n} active client{n === 1 ? "" : "s"} · {c.share}% of volume
+      <div className="relative -mx-1 overflow-hidden rounded-[24px] shadow-[0_18px_40px_-18px_rgba(10,60,140,.45)]">
+        <div className="h-[108px] w-full" style={{ background: "linear-gradient(120deg,#0a7aff,#5e5ce6 55%,#bf5af2)" }} />
+        <div className="absolute inset-0 flex items-center gap-3 px-4">
+          <div className="rounded-[12px] bg-white/85 p-1.5 shadow-sm"><Flag code={code} w={54} /></div>
+          <div className="min-w-0 text-white">
+            <div className="truncate text-[21px] font-bold tracking-tight">{c.name}</div>
+            <div className="text-[12.5px] text-white/85">{list.length} applicant{list.length === 1 ? "" : "s"} · {c.share}% of volume</div>
+          </div>
         </div>
       </div>
-      <div className="glass-thin mt-4 divide-y divide-white/70 rounded-[20px]">
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {[["Approved", approved, "#1f9d47"], ["In process", inProcess, "#0a6fdb"], ["Pending", pending, "#b26a00"]].map(([k, v, col], i) => (
+          <motion.div key={String(k)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: i * 0.05 }} className="glass-thin rounded-[16px] px-2 py-2.5 text-center">
+            <div className="text-[19px] font-bold" style={{ color: String(col) }}>{String(v)}</div>
+            <div className="text-[10.5px] font-medium text-[#5b6b86]">{String(k)}</div>
+          </motion.div>
+        ))}
+      </div>
+      <div className="glass-thin mt-3 divide-y divide-white/70 rounded-[20px]">
         <div className="flex items-center gap-3 px-4 py-3">
           <Clock size={18} className="text-[#0a7aff]" /> <span className="flex-1 text-[15px]">Processing time</span> <b className="text-[15px] font-semibold">{c.processing}</b>
         </div>
         <div className="flex items-center gap-3 px-4 py-3">
           <span className="w-[18px] text-center font-bold text-[#0a7aff]">$</span> <span className="flex-1 text-[15px]">Visa fees</span> <b className="text-[15px] font-semibold">{c.fee}</b>
+        </div>
+        <div className="px-4 py-3">
+          <div className="flex items-center justify-between text-[13px] text-[#5b6b86]"><span>Document readiness</span><b className="text-[13px] font-semibold text-[#0a7aff]">{avg}%</b></div>
+          <div className="mt-2 h-[7px] overflow-hidden rounded-full bg-[#dfe8f6]"><motion.div initial={{ width: 0 }} animate={{ width: avg + "%" }} transition={{ duration: .8, ease: [0.22,1,0.36,1] }} className="h-full rounded-full" style={{ background: "linear-gradient(90deg,#0a7aff,#5e5ce6)" }} /></div>
         </div>
       </div>
       <Label>Visa categories</Label>
@@ -154,6 +179,23 @@ function CountryDetail({ code }: { code: CountryCode }) {
             <Check size={16} className="text-[#34c759]" strokeWidth={3} /> {v}
           </div>
         ))}
+      </div>
+      <Label>Applicants · {list.length}</Label>
+      <div className="flex flex-col gap-1.5">
+        {list.length === 0 && <div className="glass-thin rounded-[14px] px-4 py-3 text-[14px] text-[#5b6b86]">No applicants yet for {c.name}.</div>}
+        {list.map((x, i) => {
+          const t = tone(String(x.status || ""));
+          return (
+            <motion.button key={x.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: Math.min(i * 0.04, 0.3) }} whileTap={{ scale: 0.98 }} onClick={() => push({ name: "client", id: x.id })} className="glass-thin flex items-center gap-3 rounded-[16px] px-3 py-2.5 text-left">
+              <Avatar avatar={x.avatar} name={x.name} size={38} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[14.5px] font-semibold">{x.name}</div>
+                <div className="truncate text-[11.5px] text-[#5b6b86]">{x.visa} · {Number(x.progress) || 0}% docs</div>
+              </div>
+              <span className="shrink-0 rounded-full px-2 py-1 text-[10.5px] font-semibold" style={{ background: t.bg, color: t.fg }}>{x.status}</span>
+            </motion.button>
+          );
+        })}
       </div>
       <Primary onClick={() => openSheet({ type: "newApp", country: code })}>Start Application</Primary>
     </>
