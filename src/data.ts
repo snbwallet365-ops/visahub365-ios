@@ -30,7 +30,7 @@ export const COUNTRIES: Country[] = [
   { code: "sa", name: "Saudi Arabia", visas: ["Tourist eVisa", "Umrah Visa", "Work Visa"], processing: "3–10 days", fee: "$80 – $140", share: 7 },
 ];
 
-export const countryByCode = (c: CountryCode) => COUNTRIES.find((x) => x.code === c)!;
+export const countryByCode = (c: CountryCode) => COUNTRIES.find((x) => x.code === c) ?? COUNTRIES[0];
 
 export type Status = "Approved" | "In Process" | "Pending" | "In Review" | "Lead";
 
@@ -65,15 +65,15 @@ export const INITIAL_CLIENTS: Client[] = [
   { id: "nz13", name: "MD JAKIR HOSSAIN MOLLA", country: "nz", status: "Pending", visa: "Accredited Employer Work Visa (AEWV)", phone: "+8801305310888", email: "nz13@visahub365.com", clientId: "#FF20013", source: "Referral", active: true, progress: 18 },
   { id: "nz14", name: "MD EMDADUL ISLAM", country: "nz", status: "Approved", visa: "Accredited Employer Work Visa (AEWV)", phone: "+8801727117321", email: "nz14@visahub365.com", clientId: "#FF20014", source: "Referral", active: false, progress: 100 },
   { id: "nz15", name: "MD MUNSUR SIKDER SAJIB", country: "nz", status: "In Process", visa: "Accredited Employer Work Visa (AEWV)", phone: "+8801767798402", email: "nz15@visahub365.com", clientId: "#FF20015", source: "Referral", active: true, progress: 61 },
-  { id: "c1", name: "Ahmed Rahman", avatar: "ahmed", country: "au", status: "Approved", visa: "Visitor Visa (600)", phone: "+61 412 555 018", email: "ahmed.rahman@mail.com", clientId: "#FF10021", source: "WhatsApp", active: true, progress: 100 },
-  { id: "c2", name: "Maria Lopez", avatar: "maria", country: "rs", status: "In Process", visa: "Tourist Visa", phone: "+381 64 555 0192", email: "maria.lopez@mail.com", clientId: "#FF10022", source: "Messenger", active: true, progress: 62 },
-  { id: "c3", name: "David Wilson", avatar: "david", country: "ru", status: "Pending", visa: "Business Visa", phone: "+7 912 555 0144", email: "david.wilson@mail.com", clientId: "#FF10023", source: "Web Bot", active: false, progress: 28 },
-  { id: "c4", name: "Fatima Khan", avatar: "fatima", country: "tr", status: "Approved", visa: "e-Visa Tourist", phone: "+90 532 555 0127", email: "fatima.khan@mail.com", clientId: "#FF10025", source: "WhatsApp", active: true, progress: 100 },
-  { id: "c5", name: "Lee Min Ho", avatar: "leemin", country: "sg", status: "In Review", visa: "Short Visit Pass", phone: "+65 8123 5550", email: "lee.minho@mail.com", clientId: "#FF10026", source: "Walk-in", active: false, progress: 80 },
-  { id: "c6", name: "Sarah Ahmed", avatar: "sarah", country: "au", status: "Lead", visa: "Visitor Visa (600)", phone: "+61 431 555 077", email: "sarah.ahmed@mail.com", clientId: "#FF10024", source: "WhatsApp", active: true, progress: 8 },
-  { id: "c7", name: "Omar Khalid", country: "sa", status: "Lead", visa: "Umrah Visa", phone: "+966 50 555 0133", email: "omar.khalid@mail.com", clientId: "#FF10027", source: "Messenger", active: false, progress: 5 },
-  { id: "c8", name: "Aisha Rahim", country: "my", status: "In Process", visa: "eVisa", phone: "+60 12 555 0188", email: "aisha.rahim@mail.com", clientId: "#FF10028", source: "Web Bot", active: true, progress: 55 },
-  { id: "c9", name: "Hassan Ali", country: "bh", status: "Pending", visa: "Business Visa", phone: "+973 3555 0101", email: "hassan.ali@mail.com", clientId: "#FF10029", source: "Walk-in", active: false, progress: 22 },
+  { id: "c1", name: "Ahmed Rahman", avatar: "ahmed", country: "nz", status: "Approved", visa: "Accredited Employer Work Visa (AEWV)", phone: "+61 412 555 018", email: "ahmed.rahman@mail.com", clientId: "#FF10021", source: "WhatsApp", active: true, progress: 100 },
+  { id: "c2", name: "Maria Lopez", avatar: "maria", country: "nz", status: "In Process", visa: "Tourist Visa", phone: "+381 64 555 0192", email: "maria.lopez@mail.com", clientId: "#FF10022", source: "Messenger", active: true, progress: 62 },
+  { id: "c3", name: "David Wilson", avatar: "david", country: "nz", status: "Pending", visa: "Business Visa", phone: "+7 912 555 0144", email: "david.wilson@mail.com", clientId: "#FF10023", source: "Web Bot", active: false, progress: 28 },
+  { id: "c4", name: "Fatima Khan", avatar: "fatima", country: "nz", status: "Approved", visa: "e-Visa Tourist", phone: "+90 532 555 0127", email: "fatima.khan@mail.com", clientId: "#FF10025", source: "WhatsApp", active: true, progress: 100 },
+  { id: "c5", name: "Lee Min Ho", avatar: "leemin", country: "nz", status: "In Review", visa: "Short Visit Pass", phone: "+65 8123 5550", email: "lee.minho@mail.com", clientId: "#FF10026", source: "Walk-in", active: false, progress: 80 },
+  { id: "c6", name: "Sarah Ahmed", avatar: "sarah", country: "nz", status: "Lead", visa: "Accredited Employer Work Visa (AEWV)", phone: "+61 431 555 077", email: "sarah.ahmed@mail.com", clientId: "#FF10024", source: "WhatsApp", active: true, progress: 8 },
+  { id: "c7", name: "Omar Khalid", country: "nz", status: "Lead", visa: "Umrah Visa", phone: "+966 50 555 0133", email: "omar.khalid@mail.com", clientId: "#FF10027", source: "Messenger", active: false, progress: 5 },
+  { id: "c8", name: "Aisha Rahim", country: "nz", status: "In Process", visa: "eVisa", phone: "+60 12 555 0188", email: "aisha.rahim@mail.com", clientId: "#FF10028", source: "Web Bot", active: true, progress: 55 },
+  { id: "c9", name: "Hassan Ali", country: "nz", status: "Pending", visa: "Business Visa", phone: "+973 3555 0101", email: "hassan.ali@mail.com", clientId: "#FF10029", source: "Walk-in", active: false, progress: 22 },
 ];
 
 export type Channel = "whatsapp" | "messenger" | "web" | "group" | "partner";
