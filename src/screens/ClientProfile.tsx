@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import PASSPORTS from "@/passports.json";
+import { DOC_KINDS, deleteDoc, fileToDoc, loadDocs, saveDoc, type UploadedDoc } from "@/docstore";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X, ShieldCheck, ChevronLeft, ChevronRight, Mail, MessageSquare, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
 import { Flag } from "@/components/Flag";
@@ -75,6 +76,31 @@ export function ClientProfile({ id }: { id: string }) {
   const c = clients.find((x) => x.id === id);
   const fileRef = useRef<HTMLInputElement>(null);
   const [viewer, setViewer] = useState(false);
+  const [docs, setDocs] = useState<UploadedDoc[]>(() => loadDocs(id));
+  const [openDoc, setOpenDoc] = useState<UploadedDoc | null>(null);
+  const pendingKind = useRef<string>("Other");
+  async function onPick(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    if (!files.length) return;
+    let saved = 0;
+    for (const file of files) {
+      try {
+        const doc = await fileToDoc(file, pendingKind.current);
+        const result = saveDoc(id, doc);
+        if (!result.ok) { say(result.reason ?? "Could not save the file"); break; }
+        saved += 1;
+      } catch (error) {
+        say((error as Error).message);
+      }
+    }
+    event.target.value = "";
+    setDocs(loadDocs(id));
+    if (saved) say(saved === 1 ? "Document uploaded" : `${saved} documents uploaded`);
+  }
+  function pickFor(kind: string) {
+    pendingKind.current = kind;
+    fileRef.current?.click();
+  }
   if (!c) return null;
   const pp = (PASSPORTS as Record<string, Record<string, string>>)[c.id];
   const scan = pp ? `/passports/${c.id}.jpg` : undefined;
@@ -157,22 +183,38 @@ export function ClientProfile({ id }: { id: string }) {
               View All <ArrowRight size={13} strokeWidth={2.6} />
             </Tap>
           </div>
-          <input ref={fileRef} type="file" className="hidden" onChange={(e) => e.target.files?.[0] && say(`Uploaded ${e.target.files[0].name}`)} />
+          <input ref={fileRef} type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={onPick} />
           <div className="mt-3 grid grid-cols-4 gap-2.5">
-            {["Passport", "Photo", "Insurance", "Other"].map((d) => (
-              <Tap key={d} onClick={() => (d === "Other" ? fileRef.current?.click() : d === "Passport" ? (scan ? setViewer(true) : say("Passport not uploaded yet")) : say(`${d} not uploaded yet`))} className="flex flex-col items-center gap-1.5">
-                <div className="relative aspect-[3/4] w-full">
-                  <DocThumb kind={d} photo={photo} scan={scan} />
-                  {d === "Other" && (
-                    <span className="absolute inset-0 flex items-center justify-center rounded-[10px] bg-white/40 text-[#0a7aff]">
-                      <Plus size={22} />
-                    </span>
-                  )}
-                </div>
-                <span className="text-[11.5px] font-medium text-[#33425e]">{d}</span>
-              </Tap>
-            ))}
+            {DOC_KINDS.map((d) => {
+              const list = docs.filter((x) => x.kind === d);
+              const first = list[0];
+              return (
+                <Tap key={d} onClick={() => (first ? setOpenDoc(first) : pickFor(d))} className="flex flex-col items-center gap-1.5">
+                  <div className="relative aspect-[3/4] w-full">
+                    {first ? (
+                      first.mime.startsWith("image/") ? (
+                        <img src={first.dataUrl} alt={first.name} className="h-full w-full rounded-[10px] object-cover object-top shadow-inner" />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center rounded-[10px] bg-[#eef4ff] text-[#0a7aff]"><FileText size={20} /><span className="mt-1 text-[8px] font-bold">PDF</span></div>
+                      )
+                    ) : (
+                      <DocThumb kind={d} photo={photo} scan={d === "Passport" ? scan : undefined} />
+                    )}
+                    {!first && d !== "Passport" && (
+                      <span className="absolute inset-0 flex items-center justify-center rounded-[10px] bg-white/45 text-[#0a7aff]"><Plus size={22} /></span>
+                    )}
+                    {list.length > 1 && (
+                      <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#0a7aff] px-1 text-[9px] font-bold text-white">{list.length}</span>
+                    )}
+                  </div>
+                  <span className="text-[11.5px] font-medium text-[#33425e]">{d}</span>
+                </Tap>
+              );
+            })}
           </div>
+          <Tap onClick={() => pickFor("Other")} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[14px] bg-[#0a7aff]/10 py-2.5 text-[13px] font-semibold text-[#0a7aff]">
+            <Plus size={15} /> Upload document
+          </Tap>
         </motion.div>
 
         {pp && (
@@ -200,6 +242,31 @@ export function ClientProfile({ id }: { id: string }) {
         )}
       </motion.div>
       <AnimatePresence>{viewer && scan && <PassportViewer src={scan} name={c.name} onClose={() => setViewer(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {openDoc && (
+          <motion.div className="fixed inset-0 z-[95] flex flex-col bg-[#0b0f14]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpenDoc(null)}>
+            <div className="flex items-center gap-2 px-4 pb-2 pt-3 text-white" style={{ paddingTop: "max(env(safe-area-inset-top), 14px)" }}>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] font-bold">{openDoc.name}</div>
+                <div className="text-[11.5px] text-white/60">{openDoc.kind} · {(openDoc.size / 1024).toFixed(0)} KB</div>
+              </div>
+              <Tap onClick={(e) => { e.stopPropagation(); setDocs(deleteDoc(id, openDoc.id)); setOpenDoc(null); say("Document removed"); }} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-[#ff453a]">
+                <Trash2 size={17} />
+              </Tap>
+              <Tap onClick={() => setOpenDoc(null)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+                <X size={18} />
+              </Tap>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto px-3 pb-6">
+              {openDoc.mime.startsWith("image/") ? (
+                <img src={openDoc.dataUrl} alt={openDoc.name} className="mx-auto w-full rounded-[16px]" />
+              ) : (
+                <iframe src={openDoc.dataUrl} title={openDoc.name} className="h-full w-full rounded-[16px] bg-white" />
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
