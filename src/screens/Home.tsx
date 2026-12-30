@@ -6,15 +6,22 @@ import { Flag } from "@/components/Flag";
 import { Avatar, CountUp, PageHeader, Tap, rise, stagger } from "@/components/ui";
 import { useStore } from "@/store";
 
-const STATS = [
-  { label: "Total Clients", value: 1248, Icon: Users, color: "#2f8bff", bg: "#dcebff" },
-  { label: "Applications", value: 892, Icon: FileText, color: "#7a5cff", bg: "#e8e2ff" },
-  { label: "Approved", value: 156, Icon: CheckCircle2, color: "#34c759", bg: "#d7f5df" },
-  { label: "Countries", value: 8, Icon: Globe, color: "#2f8bff", bg: "#dcebff" },
-];
-
 export function Home() {
-  const { setTab, openSheet, push } = useStore();
+  const { setTab, openSheet, push, clients, setCrmTab } = useStore();
+  const approvedCount = clients.filter((c) => c.status === "Approved").length;
+  const applicantCount = clients.filter((c) => c.status !== "Approved").length;
+  const countryCount = new Set(clients.map((c) => c.country)).size;
+  const openCrm = (target: string) => {
+    setCrmTab(target);
+    setTab("crm");
+  };
+  const stats = [
+    { label: "Total Clients", value: clients.length, Icon: Users, color: "#2f8bff", bg: "#dcebff", run: () => openCrm("Clients") },
+    { label: "Applicants", value: applicantCount, Icon: FileText, color: "#7a5cff", bg: "#e8e2ff", run: () => openCrm("Applications") },
+    { label: "Approved", value: approvedCount, Icon: CheckCircle2, color: "#34c759", bg: "#d7f5df", run: () => openCrm("Approved") },
+    { label: "Countries", value: countryCount, Icon: Globe, color: "#2f8bff", bg: "#dcebff", run: () => openSheet({ type: "countries" }) },
+  ];
+
   const actions = [
     { label: "New Client", Icon: UserPlus, run: () => openSheet({ type: "newClient" }) },
     { label: "New Application", Icon: FilePlus2, run: () => openSheet({ type: "newApp" }) },
@@ -71,15 +78,18 @@ export function Home() {
 
         {/* Stats */}
         <div className="mt-3.5 grid grid-cols-2 gap-3">
-          {STATS.map(({ label, value, Icon, color, bg }) => (
-            <motion.div key={label} variants={rise} whileTap={{ scale: 0.97 }} className="glass flex h-[78px] items-center gap-3 rounded-[22px] px-4">
-              <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[13px]" style={{ background: bg, color }}>
-                <Icon size={23} strokeWidth={2} />
-              </span>
-              <div className="leading-tight">
-                <CountUp to={value} className="text-[23px] font-bold tracking-tight" />
-                <div className="text-[13px] text-[#5b6b86]">{label}</div>
-              </div>
+          {stats.map(({ label, value, Icon, color, bg, run }) => (
+            <motion.div key={label} variants={rise} className="min-w-0">
+              <Tap onClick={run} className="glass flex h-[78px] w-full items-center gap-3 rounded-[22px] px-4 text-left">
+                <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px]" style={{ background: bg, color }}>
+                  <Icon size={23} strokeWidth={2} />
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <CountUp to={value} className="text-[23px] font-bold tracking-tight" />
+                  <div className="truncate text-[13px] text-[#5b6b86]">{label}</div>
+                </div>
+                <ArrowRight size={15} className="ml-auto shrink-0 text-[#a9b6cc]" />
+              </Tap>
             </motion.div>
           ))}
         </div>

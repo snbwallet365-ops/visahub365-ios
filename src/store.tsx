@@ -24,6 +24,8 @@ export type SheetState =
   | { type: "notifications" };
 
 interface Store {
+  crmTab: string;
+  setCrmTab: (t: string) => void;
   phase: "splash" | "app";
   tab: Tab;
   stack: Screen[];
@@ -79,6 +81,7 @@ function saveState(key: string, value: unknown) {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<"splash" | "app">("splash");
   const [tab, setTabState] = useState<Tab>("home");
+  const [crmTab, setCrmTab] = useState<string>("Clients");
   const [stack, setStack] = useState<Screen[]>([]);
   const [clients, setClients] = useState<Client[]>(() => loadState("clients", INITIAL_CLIENTS));
   const [chats, setChats] = useState<Chat[]>(() => loadState("chats", INITIAL_CHATS));
@@ -104,6 +107,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       phase,
       tab,
+      crmTab,
+      setCrmTab,
       stack,
       clients,
       chats,

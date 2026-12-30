@@ -2,11 +2,22 @@ import { useRef, useState } from "react";
 import PASSPORTS from "@/passports.json";
 import { DOC_KINDS, deleteDoc, fileToDoc, loadDocs, saveDoc, type UploadedDoc } from "@/docstore";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, X, ShieldCheck, ChevronLeft, ChevronRight, Mail, MessageSquare, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
+import { Activity, ArrowRight, Briefcase, FileText as FileIcon, Globe, X, ShieldCheck, ChevronLeft, ChevronRight, Mail, MessageSquare, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
 import { Flag } from "@/components/Flag";
 import { Avatar, StatusBadge, Tap, rise, stagger } from "@/components/ui";
 import { AVATARS, countryByCode } from "@/data";
 import { useStore } from "@/store";
+
+
+function purposeOf(visa: string): string {
+  const v = visa.toLowerCase();
+  if (v.includes("work") || v.includes("aewv") || v.includes("employment")) return "Work";
+  if (v.includes("student") || v.includes("study")) return "Study";
+  if (v.includes("visitor") || v.includes("visit") || v.includes("tourist")) return "Visit";
+  if (v.includes("partner") || v.includes("family") || v.includes("dependent") || v.includes("spouse")) return "Family";
+  if (v.includes("business") || v.includes("invest")) return "Business";
+  return "Work";
+}
 
 function DocThumb({ kind, photo, scan }: { kind: string; photo?: string; scan?: string }) {
   if (kind === "Passport" && scan)
@@ -104,6 +115,7 @@ export function ClientProfile({ id }: { id: string }) {
   if (!c) return null;
   const pp = (PASSPORTS as Record<string, Record<string, string>>)[c.id];
   const scan = pp ? `/passports/${c.id}.jpg` : undefined;
+  const purpose = purposeOf(c.visa);
   const country = countryByCode(c.country);
   const photo = c.avatar ? AVATARS[c.avatar] : undefined;
 
@@ -173,6 +185,29 @@ export function ClientProfile({ id }: { id: string }) {
             <span>Documents</span>
             <span>Review</span>
             <span>Approved</span>
+          </div>
+        </motion.div>
+
+        <motion.div variants={rise} className="glass mt-3 rounded-[22px] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-bold">Application purpose</span>
+            <span className="rounded-full bg-[#0a7aff]/12 px-2.5 py-1 text-[11.5px] font-semibold text-[#0a62e8]">{purpose}</span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            {[
+              { k: "Purpose", v: purpose, Icon: Briefcase, tint: "#eaf1ff", ink: "#0a62e8" },
+              { k: "Visa type", v: c.visa, Icon: FileIcon, tint: "#efeaff", ink: "#6b4dfb" },
+              { k: "Country", v: country.name, Icon: Globe, tint: "#e4f7ea", ink: "#1e9d44" },
+              { k: "Stage", v: c.status, Icon: Activity, tint: "#fff2e0", ink: "#c47d10" },
+            ].map(({ k, v, Icon, tint, ink }) => (
+              <div key={k} className="rounded-[16px] bg-white/60 p-3 shadow-[inset_0_1px_0_#fff]">
+                <span className="grid h-[30px] w-[30px] place-items-center rounded-[10px]" style={{ background: tint, color: ink }}>
+                  <Icon size={17} strokeWidth={2.1} />
+                </span>
+                <div className="mt-2 text-[11.5px] font-medium text-[#7c8aa3]">{k}</div>
+                <div className="mt-0.5 line-clamp-2 text-[13.5px] font-semibold leading-snug text-[#16233f]">{v}</div>
+              </div>
+            ))}
           </div>
         </motion.div>
 

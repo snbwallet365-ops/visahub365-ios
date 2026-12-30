@@ -6,16 +6,24 @@ import { Avatar, PageHeader, RoundBtn, Segmented, StatusBadge, STATUS_TEXT, Tap,
 import { countryByCode } from "@/data";
 import { useStore } from "@/store";
 
-const TABS = ["Clients", "Applications", "Leads"] as const;
+const TABS = ["Clients", "Applications", "Approved", "Leads"] as const;
 type T = (typeof TABS)[number];
 
 export function CRM() {
-  const { clients, push, openSheet, startApplication } = useStore();
-  const [tab, setTab] = useState<T>("Clients");
+  const { clients, push, openSheet, startApplication, crmTab } = useStore();
+  const [tab, setTab] = useState<T>(() => ((TABS as readonly string[]).includes(crmTab) ? (crmTab as T) : "Clients"));
   const [q, setQ] = useState("");
 
   const list = useMemo(() => {
-    const base = clients.filter((c) => (tab === "Clients" ? true : tab === "Applications" ? c.status !== "Lead" : c.status === "Lead"));
+    const base = clients.filter((c) =>
+      tab === "Clients"
+        ? true
+        : tab === "Approved"
+          ? c.status === "Approved"
+          : tab === "Applications"
+            ? c.status !== "Lead"
+            : c.status === "Lead",
+    );
     const s = q.toLowerCase();
     return base.filter((c) => (c.name + countryByCode(c.country).name + c.status).toLowerCase().includes(s));
   }, [clients, tab, q]);
@@ -35,6 +43,10 @@ export function CRM() {
         <div className="glass-thin flex h-[42px] items-center gap-2 rounded-full px-3.5">
           <Search size={17} className="text-[#6a7b97]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients..." className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#7c8aa3]" />
+        </div>
+        <div className="mt-2 flex items-center justify-between px-1 text-[12.5px] text-[#6a7b97]">
+          <span>{list.length} {tab.toLowerCase()}</span>
+          <span>{clients.length} total · {clients.filter((c) => c.status === "Approved").length} approved</span>
         </div>
       </div>
 
