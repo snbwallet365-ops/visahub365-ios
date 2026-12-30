@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Building2, ChevronRight, CircleHelp, Globe, LogOut, Lock, Plug, Search, X, BadgeCheck } from "lucide-react";
+import { BadgeCheck, Bell, BookOpen, Building2, ChevronRight, CircleHelp, Globe, Lock, LogOut, Plug, Search, X } from "lucide-react";
 import { Avatar, PageHeader, RoundBtn, Tap, rise, spring, stagger } from "@/components/ui";
 import { useStore } from "@/store";
 
