@@ -188,3 +188,18 @@ body{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
   animation: vhShimmer 2.6s ease-in-out infinite;
 }
+
+/* ---- page refinement pass: cleaner glass, tighter rhythm ---- */
+.glass, .glass-thin {
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 14px 32px -20px rgba(20, 55, 130, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+input, textarea, select { font-family: inherit; }
+input:focus, textarea:focus { outline: none; }
+.no-scrollbar { scroll-padding-top: 8px; }
+h1, h2 { letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

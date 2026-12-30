@@ -14,7 +14,7 @@ const ROWS = [
 ];
 
 export function Settings() {
-  const { openSheet, signOut, push } = useStore();
+  const { openSheet, signOut, push, owner } = useStore();
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState("");
   const rows = ROWS.filter((r) => (r.title + r.sub).toLowerCase().includes(q.toLowerCase()));
@@ -48,14 +48,14 @@ export function Settings() {
 
         <motion.div variants={rise}>
           <Tap onClick={() => push({ name: "me" })} className="glass flex w-full items-center gap-3.5 rounded-[24px] px-4 py-3.5 text-left">
-            <Avatar avatar="nasim" name="MR Hasan Raja" size={58} />
+            <Avatar avatar="nasim" name={owner.name} size={58} />
             <div className="min-w-0 flex-1 leading-tight">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-[18px] font-bold tracking-tight">MR Hasan Raja</span>
+                <span className="truncate text-[18px] font-bold tracking-tight">{owner.name}</span>
                 <BadgeCheck size={17} fill="#0a7aff" color="#fff" />
               </div>
-              <div className="mt-0.5 text-[13.5px] text-[#5b6b86]">Managing Director · VisaHUB365</div>
-              <div className="mt-1 text-[12px] text-[#7c8aa3]">visamotion365@gmail.com · Dhaka, UTC+6</div>
+              <div className="mt-0.5 text-[13.5px] text-[#5b6b86]">{owner.role} · VisaHUB365</div>
+              <div className="mt-1 truncate text-[12px] text-[#7c8aa3]">{owner.email} · {owner.timezone}</div>
             </div>
             <ChevronRight size={19} className="shrink-0 text-[#9aa8c0]" />
           </Tap>

@@ -23,7 +23,27 @@ export type SheetState =
   | { type: "settings"; key: string }
   | { type: "notifications" };
 
+export type Owner = {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  agency: string;
+  timezone: string;
+};
+
+const DEFAULT_OWNER: Owner = {
+  name: "MR Hasan Raja",
+  role: "Managing Director",
+  email: "visamotion365@gmail.com",
+  phone: "+1 203 993 6052",
+  agency: "VisaHUB365 · VisaMOTion",
+  timezone: "Asia/Dhaka · UTC+6",
+};
+
 interface Store {
+  owner: Owner;
+  updateOwner: (patch: Partial<Owner>) => void;
   crmTab: string;
   setCrmTab: (t: string) => void;
   phase: "splash" | "app";
@@ -82,6 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<"splash" | "app">("splash");
   const [tab, setTabState] = useState<Tab>("home");
   const [crmTab, setCrmTab] = useState<string>("Clients");
+  const [owner, setOwner] = useState<Owner>(() => loadState("owner", DEFAULT_OWNER));
   const [stack, setStack] = useState<Screen[]>([]);
   const [clients, setClients] = useState<Client[]>(() => loadState("clients", INITIAL_CLIENTS));
   const [chats, setChats] = useState<Chat[]>(() => loadState("chats", INITIAL_CHATS));
@@ -93,6 +114,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const chatsRef = useRef(chats);
   chatsRef.current = chats;
 
+  useEffect(() => saveState("owner", owner), [owner]);
   useEffect(() => saveState("clients", clients), [clients]);
   useEffect(() => saveState("chats", chats), [chats]);
   useEffect(() => saveState("workflows", workflows), [workflows]);
@@ -107,6 +129,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       phase,
       tab,
+      owner,
+      updateOwner: (patch) => setOwner((o) => ({ ...o, ...patch })),
       crmTab,
       setCrmTab,
       stack,
