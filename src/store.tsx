@@ -242,7 +242,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         say("Workflow created");
       },
     }),
-    [phase, tab, stack, clients, chats, workflows, typing, sheet, toast, say]
+    [phase, tab, sidebar, owner, crmTab, stack, clients, chats, workflows, typing, sheet, toast, say]
   );
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
