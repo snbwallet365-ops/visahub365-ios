@@ -12,7 +12,7 @@ import {
 } from "@/data";
 
 export type Tab = "home" | "chats" | "crm" | "reports" | "profile";
-export type Screen = { name: "chat" | "client" | "guide" | "automation" | "agent"; id?: string };
+export type Screen = { name: "chat" | "client" | "guide" | "me" | "automation" | "agent"; id?: string };
 export type SheetState =
   | null
   | { type: "newClient" }

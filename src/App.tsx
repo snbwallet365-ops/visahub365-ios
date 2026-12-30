@@ -13,6 +13,7 @@ import { ClientProfile } from "@/screens/ClientProfile";
 import { Reports } from "@/screens/Reports";
 import { Settings } from "@/screens/Settings";
 import { Guide } from "@/screens/Guide";
+import { MyProfile } from "@/screens/MyProfile";
 
 function renderScreen(s: Screen) {
   switch (s.name) {
@@ -22,6 +23,8 @@ function renderScreen(s: Screen) {
       return <ClientProfile id={s.id!} />;
     case "guide":
       return <Guide />;
+    case "me":
+      return <MyProfile />;
     case "automation":
       
     case "agent":

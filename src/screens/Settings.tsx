@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Building2, ChevronRight, CircleHelp, Globe, LogOut, Lock, Plug, Search, X } from "lucide-react";
+import { Bell, Building2, ChevronRight, CircleHelp, Globe, LogOut, Lock, Plug, Search, X, BadgeCheck } from "lucide-react";
 import { Avatar, PageHeader, RoundBtn, Tap, rise, spring, stagger } from "@/components/ui";
 import { useStore } from "@/store";
 
@@ -46,12 +46,19 @@ export function Settings() {
           )}
         </AnimatePresence>
 
-        <motion.div variants={rise} className="glass flex items-center gap-3.5 rounded-[24px] px-4 py-3.5">
-          <Avatar avatar="nasim" name="Nasim Siddiki" size={58} />
-          <div className="leading-tight">
-            <div className="text-[18px] font-bold tracking-tight">Nasim Siddiki</div>
-            <div className="mt-0.5 text-[13.5px] text-[#5b6b86]">CEO · VisaHUB365</div>
-          </div>
+        <motion.div variants={rise}>
+          <Tap onClick={() => push({ name: "me" })} className="glass flex w-full items-center gap-3.5 rounded-[24px] px-4 py-3.5 text-left">
+            <Avatar avatar="nasim" name="MR Hasan Raja" size={58} />
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-[18px] font-bold tracking-tight">MR Hasan Raja</span>
+                <BadgeCheck size={17} fill="#0a7aff" color="#fff" />
+              </div>
+              <div className="mt-0.5 text-[13.5px] text-[#5b6b86]">Managing Director · VisaHUB365</div>
+              <div className="mt-1 text-[12px] text-[#7c8aa3]">visamotion365@gmail.com · Dhaka, UTC+6</div>
+            </div>
+            <ChevronRight size={19} className="shrink-0 text-[#9aa8c0]" />
+          </Tap>
         </motion.div>
 
 
