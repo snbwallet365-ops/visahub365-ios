@@ -14,6 +14,8 @@ import { Reports } from "@/screens/Reports";
 import { Settings } from "@/screens/Settings";
 import { Guide } from "@/screens/Guide";
 import { MyProfile } from "@/screens/MyProfile";
+import { AiAgent } from "@/screens/AiAgent";
+import { Sidebar } from "@/components/Sidebar";
 
 function renderScreen(s: Screen) {
   switch (s.name) {
@@ -25,6 +27,8 @@ function renderScreen(s: Screen) {
       return <Guide />;
     case "me":
       return <MyProfile />;
+    case "ai":
+      return <AiAgent />;
     case "automation":
       
     case "agent":
@@ -104,6 +108,7 @@ function Shell() {
             </motion.div>
 
             <TabBar />
+            <Sidebar />
 
             <AnimatePresence initial={false}>
               {stack.map((s, i) => (

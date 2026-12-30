@@ -12,7 +12,7 @@ import {
 } from "@/data";
 
 export type Tab = "home" | "chats" | "crm" | "reports" | "profile";
-export type Screen = { name: "chat" | "client" | "guide" | "me" | "automation" | "agent"; id?: string };
+export type Screen = { name: "chat" | "client" | "guide" | "me" | "ai" | "automation" | "agent"; id?: string };
 export type SheetState =
   | null
   | { type: "newClient" }
@@ -42,6 +42,8 @@ const DEFAULT_OWNER: Owner = {
 };
 
 interface Store {
+  sidebar: boolean;
+  setSidebar: (v: boolean) => void;
   owner: Owner;
   updateOwner: (patch: Partial<Owner>) => void;
   crmTab: string;
@@ -102,6 +104,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<"splash" | "app">("splash");
   const [tab, setTabState] = useState<Tab>("home");
   const [crmTab, setCrmTab] = useState<string>("Clients");
+  const [sidebar, setSidebar] = useState(false);
   const [owner, setOwner] = useState<Owner>(() => loadState("owner", DEFAULT_OWNER));
   const [stack, setStack] = useState<Screen[]>([]);
   const [clients, setClients] = useState<Client[]>(() => loadState("clients", INITIAL_CLIENTS));
@@ -129,6 +132,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       phase,
       tab,
+      sidebar,
+      setSidebar,
       owner,
       updateOwner: (patch) => setOwner((o) => ({ ...o, ...patch })),
       crmTab,

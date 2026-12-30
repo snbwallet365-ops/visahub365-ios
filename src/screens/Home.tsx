@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, Bell, BookOpen, Bot, CheckCircle2, FilePlus2, FileText, Globe, Settings2, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bell, BookOpen, Bot, CheckCircle2, FilePlus2, FileText, Globe, Menu, Settings2, UserPlus, Users } from "lucide-react";
 import banner from "@/assets/banner.jpg";
 import { COUNTRIES } from "@/data";
 import { Flag } from "@/components/Flag";
@@ -7,7 +7,7 @@ import { Avatar, CountUp, PageHeader, Tap, rise, stagger } from "@/components/ui
 import { useStore } from "@/store";
 
 export function Home() {
-  const { setTab, openSheet, push, clients, setCrmTab, owner } = useStore();
+  const { setTab, openSheet, push, clients, setCrmTab, owner, setSidebar } = useStore();
   const approvedCount = clients.filter((c) => c.status === "Approved").length;
   const applicantCount = clients.filter((c) => c.status !== "Approved").length;
   const countryCount = new Set(clients.map((c) => c.country)).size;
@@ -40,6 +40,9 @@ export function Home() {
               <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7c8ba3]">CEO · This Visa Agency</div>
               
             </div>
+            <Tap onClick={() => setSidebar(true)} className="glass-thin flex h-[44px] w-[44px] items-center justify-center rounded-full" aria-label="Open menu">
+              <Menu size={20} strokeWidth={2.1} />
+            </Tap>
             <Tap onClick={() => openSheet({ type: "notifications" })} className="glass-thin relative flex h-[44px] w-[44px] items-center justify-center rounded-full" aria-label="Notifications">
               <Bell size={21} strokeWidth={1.9} />
               <span className="absolute right-[11px] top-[10px] h-[9px] w-[9px] rounded-full bg-[#ff3b30] ring-2 ring-white" />
