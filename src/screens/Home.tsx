@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, Bell, Bot, CheckCircle2, FilePlus2, FileText, Globe, Settings2, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bell, BookOpen, Bot, CheckCircle2, FilePlus2, FileText, Globe, Settings2, UserPlus, Users } from "lucide-react";
 import banner from "@/assets/banner.jpg";
 import { COUNTRIES } from "@/data";
 import { Flag } from "@/components/Flag";
@@ -18,6 +18,7 @@ export function Home() {
   const actions = [
     { label: "New Client", Icon: UserPlus, run: () => openSheet({ type: "newClient" }) },
     { label: "New Application", Icon: FilePlus2, run: () => openSheet({ type: "newApp" }) },
+    { label: "Guideline", Icon: BookOpen, run: () => push({ name: "guide" }) },
   ];
 
   return (

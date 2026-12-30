@@ -152,3 +152,39 @@ body{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 #root{ min-height:100dvh; }
 *{ -webkit-overflow-scrolling:touch; }
 ::-webkit-scrollbar{ width:0; height:0; }
+
+/* ---- VisaHUB365 premium motion layer ---- */
+@keyframes vhAurora {
+  0%   { transform: translate3d(-4%, -2%, 0) scale(1.05); opacity: .55 }
+  50%  { transform: translate3d(4%, 3%, 0) scale(1.12); opacity: .8 }
+  100% { transform: translate3d(-4%, -2%, 0) scale(1.05); opacity: .55 }
+}
+@keyframes vhShimmer {
+  0%   { transform: translateX(-120%) }
+  100% { transform: translateX(220%) }
+}
+.app-bg::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(38% 30% at 22% 18%, rgba(120, 170, 255, .45), transparent 70%),
+    radial-gradient(34% 28% at 82% 26%, rgba(170, 150, 255, .32), transparent 70%),
+    radial-gradient(40% 32% at 50% 88%, rgba(120, 210, 255, .30), transparent 72%);
+  animation: vhAurora 22s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-bg::after { animation: none; }
+}
+/* progress bars get a moving light */
+[class*="rounded-full"][style*="linear-gradient"] { position: relative; overflow: hidden; }
+[class*="rounded-full"][style*="linear-gradient"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: vhShimmer 2.6s ease-in-out infinite;
+}

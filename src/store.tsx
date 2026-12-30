@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   INITIAL_CHATS,
   INITIAL_CLIENTS,
@@ -12,7 +12,7 @@ import {
 } from "@/data";
 
 export type Tab = "home" | "chats" | "crm" | "reports" | "profile";
-export type Screen = { name: "chat" | "client" | "automation" | "agent"; id?: string };
+export type Screen = { name: "chat" | "client" | "guide" | "automation" | "agent"; id?: string };
 export type SheetState =
   | null
   | { type: "newClient" }
@@ -60,19 +60,39 @@ const now = () => {
 };
 let uid = 100;
 
+const PERSIST = "visahub365.state.v1";
+function loadState<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(`${PERSIST}.${key}`);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function saveState(key: string, value: unknown) {
+  try {
+    localStorage.setItem(`${PERSIST}.${key}`, JSON.stringify(value));
+  } catch {
+    /* storage full or blocked: keep running in memory */
+  }
+}
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<"splash" | "app">("splash");
   const [tab, setTabState] = useState<Tab>("home");
   const [stack, setStack] = useState<Screen[]>([]);
-  const [clients, setClients] = useState<Client[]>(INITIAL_CLIENTS);
-  const [chats, setChats] = useState<Chat[]>(INITIAL_CHATS);
-  const [workflows, setWorkflows] = useState<Workflow[]>(INITIAL_WORKFLOWS);
+  const [clients, setClients] = useState<Client[]>(() => loadState("clients", INITIAL_CLIENTS));
+  const [chats, setChats] = useState<Chat[]>(() => loadState("chats", INITIAL_CHATS));
+  const [workflows, setWorkflows] = useState<Workflow[]>(() => loadState("workflows", INITIAL_WORKFLOWS));
   const [typing, setTyping] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetState>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const chatsRef = useRef(chats);
   chatsRef.current = chats;
+
+  useEffect(() => saveState("clients", clients), [clients]);
+  useEffect(() => saveState("chats", chats), [chats]);
+  useEffect(() => saveState("workflows", workflows), [workflows]);
 
   const say = useCallback((m: string) => {
     setToast(m);

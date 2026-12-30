@@ -12,6 +12,7 @@ import { CRM } from "@/screens/CRM";
 import { ClientProfile } from "@/screens/ClientProfile";
 import { Reports } from "@/screens/Reports";
 import { Settings } from "@/screens/Settings";
+import { Guide } from "@/screens/Guide";
 
 function renderScreen(s: Screen) {
   switch (s.name) {
@@ -19,6 +20,8 @@ function renderScreen(s: Screen) {
       return <ChatDetail id={s.id!} />;
     case "client":
       return <ClientProfile id={s.id!} />;
+    case "guide":
+      return <Guide />;
     case "automation":
       
     case "agent":

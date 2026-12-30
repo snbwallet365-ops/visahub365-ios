@@ -14,7 +14,7 @@ const ROWS = [
 ];
 
 export function Settings() {
-  const { openSheet, signOut } = useStore();
+  const { openSheet, signOut, push } = useStore();
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState("");
   const rows = ROWS.filter((r) => (r.title + r.sub).toLowerCase().includes(q.toLowerCase()));
@@ -54,6 +54,21 @@ export function Settings() {
           </div>
         </motion.div>
 
+
+        <Tap
+          onClick={() => push({ name: "guide" })}
+          className="mt-3 flex w-full items-center gap-3.5 rounded-[22px] px-4 py-3.5 text-left"
+          style={{ background: "linear-gradient(135deg, rgba(31,123,255,.95), rgba(10,85,234,.95))", boxShadow: "0 14px 30px -14px rgba(10,85,234,.9), inset 0 1px 0 rgba(255,255,255,.35)" }}
+        >
+          <span className="grid h-[40px] w-[40px] place-items-center rounded-[13px] bg-white/20 text-white">
+            <BookOpen size={21} strokeWidth={2} />
+          </span>
+          <span className="flex-1 leading-tight text-white">
+            <span className="block text-[15.5px] font-semibold">Guideline</span>
+            <span className="mt-0.5 block text-[12.5px] text-white/75">কীভাবে ধাপে ধাপে কাজ করবেন</span>
+          </span>
+          <ChevronRight size={19} className="text-white/80" />
+        </Tap>
         <motion.div variants={rise} layout className="glass mt-3 overflow-hidden rounded-[24px]">
           <AnimatePresence initial={false}>
             {rows.map(({ key, title, sub, Icon }) => (
