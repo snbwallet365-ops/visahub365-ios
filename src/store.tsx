@@ -33,7 +33,7 @@ export type Owner = {
 };
 
 const DEFAULT_OWNER: Owner = {
-  name: "MR Hasan Raja",
+  name: "MD Hasan Raja",
   role: "Managing Director",
   email: "visamotion365@gmail.com",
   phone: "+1 203 993 6052",
@@ -105,7 +105,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<Tab>("home");
   const [crmTab, setCrmTab] = useState<string>("Clients");
   const [sidebar, setSidebar] = useState(false);
-  const [owner, setOwner] = useState<Owner>(() => loadState("owner", DEFAULT_OWNER));
+  const [owner, setOwner] = useState<Owner>(() => {
+    const saved = loadState("owner", DEFAULT_OWNER);
+    // NAME_FIX: keep the owner's name as MD Hasan Raja even if an earlier build saved "MR ..."
+    return saved && /^mr\s+hasan/i.test(saved.name || "") ? { ...saved, name: "MD Hasan Raja" } : saved;
+  });
   const [stack, setStack] = useState<Screen[]>([]);
   const [clients, setClients] = useState<Client[]>(() => loadState("clients", INITIAL_CLIENTS));
   const [chats, setChats] = useState<Chat[]>(() => loadState("chats", INITIAL_CHATS));

@@ -25,6 +25,7 @@ export function Home() {
   const actions = [
     { label: "New Client", Icon: UserPlus, run: () => openSheet({ type: "newClient" }) },
     { label: "New Application", Icon: FilePlus2, run: () => openSheet({ type: "newApp" }) },
+    { label: "AI Agent", Icon: Bot, run: () => push({ name: "ai" }) },
     { label: "Guideline", Icon: BookOpen, run: () => push({ name: "guide" }) },
   ];
 
@@ -96,6 +97,30 @@ export function Home() {
             </motion.div>
           ))}
         </div>
+
+        {/* AI Agent entry */}
+        <motion.div variants={rise} className="mt-3">
+          <Tap
+            onClick={() => push({ name: "ai" })}
+            className="relative flex w-full items-center gap-3 overflow-hidden rounded-[22px] px-4 py-3.5 text-left"
+            style={{ background: "linear-gradient(135deg,#1f7bff,#5bb0ff 55%,#7a5cff)", boxShadow: "0 16px 34px -18px rgba(10,85,234,.95)" }}
+          >
+            <motion.span
+              className="absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/25 blur-2xl"
+              animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.9, 0.5] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-white/20 text-white">
+              <Bot size={22} />
+            </span>
+            <span className="min-w-0 flex-1 leading-tight text-white">
+              <span className="block text-[15.5px] font-bold">AI Agent</span>
+              <span className="mt-0.5 block truncate text-[12px] text-white/80">Ask about visas, documents, stages</span>
+            </span>
+            <span className="rounded-full bg-white/20 px-2 py-1 text-[10.5px] font-semibold text-white">Live</span>
+            <ArrowRight size={17} className="text-white/85" />
+          </Tap>
+        </motion.div>
 
         {/* Countries */}
         <motion.div variants={rise} className="mb-2.5 mt-5 flex items-center justify-between">
